@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Alam Sumberjambe — MPI IPA Kelas 8: Gelombang & Jenis Bunyi (1-File Mandiri)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8f4;
+      --surface: #ffffff;
+      --surface-alt: #f7faf6;
+      --border: #cbd9c7;
+      --primary: #15803d;
+      --primary-dark: #14532d;
+      --ocean: #0284c7;
+      --text: #1a261c;
+      --muted: #4a5d4d;
+      --scale: 1;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: calc(16px * var(--scale)); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--text); background: var(--bg); }
+    body { margin: 0; line-height: 1.55; }
+    button, input, select, textarea { font: inherit; }
+    :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 16px; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .topbar { max-width: 1020px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { font-weight: 700; font-size: 1.15rem; color: var(--primary-dark); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn { border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); padding: 9px 14px; border-radius: 8px; font-weight: 600; font-size: 0.875rem; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover { background: #edf5ee; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-ocean { background: var(--ocean); color: #fff; border-color: var(--ocean); }
+    .btn-danger { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .card-soft { background: var(--surface-alt); border: 1px solid #dce6d9; border-radius: 10px; padding: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 5px; }
+    input[type="text"], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; min-height: 44px; }
+    .progress-track { height: 10px; background: #e6efe4; border-radius: 999px; overflow: hidden; margin: 10px 0; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.25s ease; }
+    .stepper { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+    .step-btn { white-space: nowrap; flex-shrink: 0; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); font-size: 0.8rem; font-weight: 600; cursor: pointer; min-height: 42px; }
+    .step-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .step-btn.done { background: #f0fdf4; border-color: #86efac; color: var(--primary-dark); }
+    .mascot { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+    .alert { border-radius: 8px; padding: 11px 14px; font-size: 0.9rem; font-weight: 500; margin-top: 10px; }
+    .alert-err { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .alert-ok { background: #f0fdf4; border: 1px solid #86efac; color: #14532d; }
+    .alert-warn { background: #fffbeb; border: 1px solid #fde68a; color: #78350f; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { border: 1px solid #dce6d9; padding: 8px; text-align: left; }
+    th { background: #edf5ee; color: var(--primary-dark); }
+    .mono { font-family: ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
+    canvas { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 10px; background: #f7faf6; }
+    .row-between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div>
+        <div class="brand" id="hdr-title">Lab Alam Sumberjambe</div>
+        <div style="font-size:0.8rem;color:var(--muted)" id="hdr-meta"></div>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="btn" id="btn-font">Teks: Normal</button>
+        <button type="button" class="btn" id="btn-mute">Suara: Aktif</button>
+        <button type="button" class="btn btn-danger" id="btn-reset">Mulai Ulang</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card" aria-label="Peta Misi">
+      <div class="row-between" style="margin-top:0">
+        <strong style="color:var(--primary-dark)">Peta Petualangan Misi</strong>
+        <span class="mono" style="font-size:0.85rem" id="progress-label">Tahap 1/9 · 0 Poin</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:10%"></div></div>
+      <div class="stepper" id="stepper"></div>
+    </section>
+
+    <div id="stage-container"></div>
+  </main>
+
+  <script>
+    /**
+     * ======================================================================
+     * OBJEK KONFIGURASI GURU (MUDAH DIEDIT)
+     * Ubah teks, soal, dan parameter simulasi di objek MPI_CONFIG ini saja.
+     * ======================================================================
+     */
+    const MPI_CONFIG = {
+      sekolah: "SMPN 1 Sumberjambe",
+      jenjang: "SMP / Kelas 8 / Fase D",
+      mapel: "IPA",
+      topik: "Gelombang & Klasifikasi Jenis Bunyi Berdasarkan Frekuensi",
+      topikSingkat: "Gelombang",
+      durasi: "3 JP (± 120 menit)",
+      tujuan: [
+        "Mengidentifikasi besaran gelombang (frekuensi, periode, panjang gelombang, amplitudo, dan cepat rambat gelombang) serta hubungannya.",
+        "Mengidentifikasi jenis bunyi berdasarkan frekuensinya (infrasonik, audiosonik, dan ultrasonik) beserta contohnya di lingkungan pedesaan."
+      ],
+      tahap: [
+        "0. Identitas", "1. Masalah", "2. Konsep", "3. Lab Maya",
+        "4. Olah Data", "5. Rancang", "6. Simpulkan", "7. Evaluasi", "8. Rekap & PDF"
+      ],
+      mediums: {
+        udara: { nama: "Udara Pedesaan (20°C)", v: 343 },
+        air: { nama: "Air Sungai (20°C)", v: 1482 },
+        bambu: { nama: "Batang Bambu Padat", v: 3800 },
+        vakum: { nama: "Ruang Hampa (Vakum)", v: 0 }
+      },
+      evaluasi: [
+        {
+          id: "q1",
+          tanya: "Kelelawar memancarkan bunyi 38.000 Hz di malam hari. Mengapa warga tidak mendengarnya?",
+          opsi: ["Cepat rambatnya nol", "Termasuk ultrasonik (> 20.000 Hz), di atas batas dengar manusia", "Tidak memakai medium udara", "Termasuk infrasonik (< 20 Hz)"],
+          benar: 1,
+          bahas: "Pendengaran manusia terbatas pada 20–20.000 Hz (audiosonik). 38.000 Hz adalah ultrasonik."
+        },
+        {
+          id: "q2",
+          tanya: "Kentongan berfrekuensi 500 Hz merambat di udara pada v = 340 m/s. Berapakah panjang gelombangnya (λ)?",
+          opsi: ["0,68 m", "1,47 m", "170 m", "840 m"],
+          benar: 0,
+          bahas: "v = λ × f, sehingga λ = v / f = 340 / 500 = 0,68 meter."
+        },
+        {
+          id: "q3",
+          tanya: "Getaran tanah 12 Hz termasuk kelompok bunyi...",
+          opsi: ["Audiosonik tanpa medium", "Infrasonik (< 20 Hz) yang membutuhkan medium", "Ultrasonik di ruang hampa", "Bunyi pantul berfrekuensi tinggi"],
+          benar: 1,
+          bahas: "Frekuensi di bawah 20 Hz adalah infrasonik dan bunyi selalu memerlukan medium."
+        },
+        {
+          id: "q4",
+          tanya: "Mengapa ketukan pada batang bambu panjang sampai ke telinga lebih cepat daripada melalui udara?",
+          opsi: ["Partikel zat padat (bambu) jauh lebih rapat dibanding partikel gas udara", "Frekuensi bunyi di bambu berubah menjadi ultrasonik", "Bunyi di bambu tidak butuh partikel", "Udara menahan bunyi di atas 100 Hz"],
+          benar: 0,
+          bahas: "Cepat rambat bunyi pada zat padat lebih besar daripada cair maupun gas karena susunan partikelnya lebih rapat."
+        },
+        {
+          id: "q5",
+          tanya: "Kentongan dipukul lebih keras tanpa mengubah ukurannya. Besaran gelombang apa yang membesar?",
+          opsi: ["Amplitudo gelombang (bunyi terdengar lebih nyaring)", "Jenis bunyi berubah jadi infrasonik", "Cepat rambat udara naik 10 kali", "Vakum berubah jadi medium"],
+          benar: 0,
+          bahas: "Amplitudo menentukan kuat/lemahnya bunyi, sedangkan frekuensi menentukan tinggi-rendah nada & jenis bunyi."
+        }
+      ]
+    };
+
+    const STORAGE_KEY = "mpi_standalone_sumberjambe_v3";
+    const defaultState = () => ({
+      stage: 0, maxStage: 0, points: 0, muted: false, fontIdx: 0,
+      student: { nama: "", kelas: "8A", absen: "", tanggal: new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" }) },
+      m1: { tanya: "", hipoBunyi: "", hipoMedium: "" },
+      m2: { b1: "", b2: "", b3: "", b4: "", lulus: false },
+      m3: { waves: [], varBebas: "", varTerikat: "", varKontrol: "", catatan: "" },
+      m4: { hitungT: "", hitungV: "", pola: "", analisisMed: "" },
+      m5: { sensorInfra: "", sensorUltra: "", audioSirene: "", alasan: "", prediksi: "" },
+      m6: { statusHipo: "", kesimpulan: "", contoh: "", refleksi: "" },
+      m7: { jawab: {}, selesai: false, skor: 0 }
+    });
+
+    let state = defaultState();
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) state = Object.assign(defaultState(), JSON.parse(saved));
+    } catch (e) {}
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function mascotSVG() {
+      return '<svg width="72" height="72" viewBox="0 0 96 96" aria-label="Profesor Cilik" style="border-radius:10px;background:#edf5ee;border:1px solid #cbd9c7;flex-shrink:0"><circle cx="48" cy="50" r="34" fill="#dcfce7"/><path d="M28 86C28 72 36 65 48 65C60 65 68 72 68 86Z" fill="#15803d"/><circle cx="48" cy="46" r="16" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/><circle cx="41" cy="46" r="5" fill="#fff" stroke="#1e293b" stroke-width="1.8"/><circle cx="55" cy="46" r="5" fill="#fff" stroke="#1e293b" stroke-width="1.8"/><circle cx="41" cy="46" r="1.7" fill="#0f172a"/><circle cx="55" cy="46" r="1.7" fill="#0f172a"/><path d="M43 54C46 57 50 57 53 54" stroke="#78350f" stroke-width="2" fill="none"/><ellipse cx="48" cy="31" rx="22" ry="5" fill="#166534"/><path d="M33 30C34 20 40 16 48 16C56 16 62 20 63 30Z" fill="#15803d"/></svg>';
+    }
+
+    function zoneBunyi(f) {
+      if (f < 20) return "Infrasonik (< 20 Hz)";
+      if (f <= 20000) return "Audiosonik (20–20.000 Hz)";
+      return "Ultrasonik (> 20.000 Hz)";
+    }
+
+    let animTimer = null;
+    let simFreq = 440, simAmp = 5, simMed = "udara", chartImg = null;
+
+    function renderHeader() {
+      document.getElementById("hdr-meta").textContent = `${MPI_CONFIG.sekolah} · ${MPI_CONFIG.mapel} ${MPI_CONFIG.jenjang} · ${MPI_CONFIG.durasi}`;
+      document.getElementById("progress-label").textContent = `Tahap ${state.stage + 1}/9 · ${state.points} Poin`;
+      document.getElementById("progress-fill").style.width = `${Math.max(10, Math.round((state.maxStage / 8) * 100))}%`;
+      const scales = ["1", "1.1", "1.2"], labels = ["Normal", "Besar", "Ekstra"];
+      document.documentElement.style.setProperty("--scale", scales[state.fontIdx]);
+      document.getElementById("btn-font").textContent = "Teks: " + labels[state.fontIdx];
+      document.getElementById("btn-mute").textContent = state.muted ? "Suara: Bisu" : "Suara: Aktif";
+
+      const stp = document.getElementById("stepper");
+      stp.innerHTML = "";
+      MPI_CONFIG.tahap.forEach((lbl, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "step-btn" + (idx === state.stage ? " active" : idx < state.maxStage ? " done" : "");
+        b.disabled = idx > state.maxStage;
+        b.textContent = lbl;
+        b.onclick = () => { state.stage = idx; saveState(); render(); };
+        stp.appendChild(b);
+      });
+    }
+
+    function advance(bonus) {
+      if (state.stage === state.maxStage) state.points += bonus;
+      state.stage = Math.min(8, state.stage + 1);
+      state.maxStage = Math.max(state.maxStage, state.stage);
+      saveState();
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    function render() {
+      if (animTimer) { cancelAnimationFrame(animTimer); animTimer = null; }
+      renderHeader();
+      const root = document.getElementById("stage-container");
+
+      if (state.stage === 0) {
+        root.innerHTML = `
+          <div class="card">
+            <div class="mascot">${mascotSVG()}<div><strong style="color:var(--primary-dark)">Halo dari Profesor Cilik!</strong><p style="margin:4px 0">Selamat datang di Petualangan Gelombang IPA <strong>${MPI_CONFIG.sekolah}</strong>. Tujuan kita: (1) ${MPI_CONFIG.tujuan[0]} (2) ${MPI_CONFIG.tujuan[1]}</p></div></div>
+          </div>
+          <div class="card">
+            <h2 style="margin-top:0;color:var(--primary-dark)">Pos 0 — Identitas Peserta Didik</h2>
+            <div class="grid-2">
+              <div><label for="s-nama">Nama Lengkap *</label><input id="s-nama" type="text" value="${state.student.nama}" placeholder="Nama lengkapmu"></div>
+              <div><label for="s-kelas">Kelas</label><select id="s-kelas">${["8A","8B","8C","8D","8E","8F"].map(k=>`<option ${state.student.kelas===k?"selected":""}>${k}</option>`).join("")}</select></div>
+              <div><label for="s-absen">Nomor Absen *</label><input id="s-absen" type="text" value="${state.student.absen}" placeholder="Contoh: 12"></div>
+              <div><label>Tanggal</label><input type="text" readonly value="${state.student.tanggal}"></div>
+            </div>
+            <div id="err0"></div>
+            <div class="row-between"><span></span><button type="button" class="btn btn-primary" id="next0">Mulai Misi 1 →</button></div>
+          </div>`;
+        document.getElementById("s-nama").oninput = e => { state.student.nama = e.target.value; saveState(); };
+        document.getElementById("s-kelas").onchange = e => { state.student.kelas = e.target.value; saveState(); };
+        document.getElementById("s-absen").oninput = e => { state.student.absen = e.target.value; saveState(); };
+        document.getElementById("next0").onclick = () => {
+          if (!state.student.nama.trim() || !state.student.absen.trim()) {
+            document.getElementById("err0").innerHTML = '<div class="alert alert-err">Lengkapi Nama dan Nomor Absen dahulu ya!</div>';
+            return;
+          }
+          advance(30);
+        };
+      } else if (state.stage === 1) {
+        root.innerHTML = `
+          <div class="card">
+            <h2 style="margin-top:0;color:var(--primary-dark)">Misi 1 — Temukan Masalah Gelombang di Desa Sumberjambe</h2>
+            <div class="grid-2">
+              <div class="card-soft"><strong>Fenomena Bunyi:</strong> Warga mendengar seruling bambu, namun tidak mendengar suara kelelawar di malam hari maupun getaran gempa mikro yang membuat hewan gelisah.</div>
+              <div class="card-soft"><strong>Fenomena Medium:</strong> Ketukan pada pagar bambu panjang terdengar lebih cepat sampai daripada melalui udara bebas.</div>
+            </div>
+            <div style="margin-top:14px"><label for="m1-q">Pertanyaan Penyelidikan *</label><textarea id="m1-q" rows="2">${state.m1.tanya}</textarea></div>
+            <div style="margin-top:10px"><label for="m1-hb">Dugaan Awal tentang Jenis Bunyi Berdasarkan Frekuensi *</label><textarea id="m1-hb" rows="2">${state.m1.hipoBunyi}</textarea></div>
+            <div style="margin-top:10px"><label for="m1-hm">Dugaan Awal tentang Pengaruh Medium Terhadap Gelombang *</label><textarea id="m1-hm" rows="2">${state.m1.hipoMedium}</textarea></div>
+            <div id="err1"></div>
+            <div class="row-between"><button type="button" class="btn" id="prev1">← Kembali</button><button type="button" class="btn btn-primary" id="next1">Lanjut Misi 2 →</button></div>
+          </div>`;
+        document.getElementById("m1-q").oninput = e => { state.m1.tanya = e.target.value; saveState(); };
+        document.getElementById("m1-hb").oninput = e => { state.m1.hipoBunyi = e.target.value; saveState(); };
+        document.getElementById("m1-hm").oninput = e => { state.m1.hipoMedium = e.target.value; saveState(); };
+        document.getElementById("prev1").onclick = () => { state.stage = 0; saveState(); render(); };
+        document.getElementById("next1").onclick = () => {
+          if (state.m1.tanya.trim().length < 5 || state.m1.hipoBunyi.trim().length < 5 || state.m1.hipoMedium.trim().length < 5) {
+            document.getElementById("err1").innerHTML = '<div class="alert alert-err">Isi ketiga kolom pengamatan & dugaan awal dahulu.</div>';
+            return;
+          }
+          advance(40);
+        };
+      } else if (state.stage === 2) {
+        root.innerHTML = `
+          <div class="card">
+            <h2 style="margin-top:0;color:var(--primary-dark)">Misi 2 — Pelajari Konsep Gelombang & Jenis Bunyi</h2>
+            <div class="grid-3">
+              <div class="card-soft"><strong>Infrasonik (&lt; 20 Hz)</strong><p style="font-size:0.85rem">Getaran gempa, gajah. Tak terdengar manusia.</p></div>
+              <div class="card-soft"><strong>Audiosonik (20–20.000 Hz)</strong><p style="font-size:0.85rem">Rentang dengar manusia: suara bicara, seruling, jangkrik.</p></div>
+              <div class="card-soft"><strong>Ultrasonik (&gt; 20.000 Hz)</strong><p style="font-size:0.85rem">Ekolokasi kelelawar, USG, sonar kedalaman air.</p></div>
+            </div>
+            <p style="margin-top:12px"><strong>Rumus:</strong> <span class="mono">v = λ × f</span> dan <span class="mono">T = 1 / f</span>. Cepat rambat terbesar pada zat padat (bambu) &gt; cair (air) &gt; gas (udara); vakum = 0 m/s.</p>
+            <hr style="border:none;border-top:1px solid #dce6d9;margin:14px 0" />
+            <h3>Kuis Menjodohkan Jenis Bunyi</h3>
+            <div class="grid-2">
+              <div><label>Getaran gempa 8 Hz:</label><select id="k-b1"><option value="">-- Pilih --</option><option value="infra" ${state.m2.b1==="infra"?"selected":""}>Infrasonik</option><option value="audio" ${state.m2.b1==="audio"?"selected":""}>Audiosonik</option><option value="ultra" ${state.m2.b1==="ultra"?"selected":""}>Ultrasonik</option></select></div>
+              <div><label>Suara seruling 520 Hz:</label><select id="k-b2"><option value="">-- Pilih --</option><option value="infra" ${state.m2.b2==="infra"?"selected":""}>Infrasonik</option><option value="audio" ${state.m2.b2==="audio"?"selected":""}>Audiosonik</option><option value="ultra" ${state.m2.b2==="ultra"?"selected":""}>Ultrasonik</option></select></div>
+              <div><label>Ekolokasi kelelawar 45.000 Hz:</label><select id="k-b3"><option value="">-- Pilih --</option><option value="infra" ${state.m2.b3==="infra"?"selected":""}>Infrasonik</option><option value="audio" ${state.m2.b3==="audio"?"selected":""}>Audiosonik</option><option value="ultra" ${state.m2.b3==="ultra"?"selected":""}>Ultrasonik</option></select></div>
+              <div><label>Suara jangkrik sawah 4.200 Hz:</label><select id="k-b4"><option value="">-- Pilih --</option><option value="infra" ${state.m2.b4==="infra"?"selected":""}>Infrasonik</option><option value="audio" ${state.m2.b4==="audio"?"selected":""}>Audiosonik</option><option value="ultra" ${state.m2.b4==="ultra"?"selected":""}>Ultrasonik</option></select></div>
+            </div>
+            <div style="margin-top:12px"><button type="button" class="btn btn-ocean" id="cek-m2">Periksa Kuis Konsep</button></div>
+            <div id="fb-m2"></div>
+            <div class="row-between"><button type="button" class="btn" id="prev2">← Kembali</button><button type="button" class="btn btn-primary" id="next2">Masuk Lab Maya →</button></div>
+          </div>`;
+        ["b1","b2","b3","b4"].forEach(k => {
+          document.getElementById("k-"+k).onchange = e => { state.m2[k] = e.target.value; state.m2.lulus = false; saveState(); };
+        });
+        document.getElementById("cek-m2").onclick = () => {
+          const ok = state.m2.b1==="infra" && state.m2.b2==="audio" && state.m2.b3==="ultra" && state.m2.b4==="audio";
+          state.m2.lulus = ok; saveState();
+          document.getElementById("fb-m2").innerHTML = ok
+            ? '<div class="alert alert-ok">Semua benar! Silakan lanjut ke Lab Maya.</div>'
+            : '<div class="alert alert-warn">Masih ada yang keliru. Petunjuk: Infrasonik &lt; 20 Hz, Audiosonik 20–20.000 Hz, Ultrasonik &gt; 20.000 Hz.</div>';
+        };
+        document.getElementById("prev2").onclick = () => { state.stage = 1; saveState(); render(); };
+        document.getElementById("next2").onclick = () => {
+          if (!state.m2.lulus) {
+            document.getElementById("fb-m2").innerHTML = '<div class="alert alert-err">Periksa kuis konsep hingga semua benar dahulu.</div>';
+            return;
+          }
+          advance(50);
+        };
+      } else if (state.stage === 3) {
+        root.innerHTML = `
+          <div class="card">
+            <h2 style="margin-top:0;color:var(--primary-dark)">Misi 3 — Lab Maya Gelombang & Frekuensi Bunyi</h2>
+            <p class="alert alert-warn" style="margin-top:0"><strong>Asumsi simulasi:</strong> Suhu 20°C tanpa redaman jarak; speaker hanya memutar rentang aman manusia 60–4000 Hz.</p>
+            <div class="grid-2">
+              <div>
+                <canvas id="wave-cv" width="560" height="240"></canvas>
+                <div class="card-soft" style="margin-top:8px">
+                  <div>Klasifikasi: <strong id="out-zone">-</strong> · v: <strong class="mono" id="out-v">-</strong> · λ: <strong class="mono" id="out-l">-</strong></div>
+                </div>
+              </div>
+              <div class="card-soft">
+                <label>Frekuensi: <span class="mono" id="lbl-f">${simFreq} Hz</span></label>
+                <input type="range" id="sl-f" min="0" max="1000" value="497" style="width:100%" />
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">
+                  <button type="button" class="btn" data-f="12">12 Hz</button>
+                  <button type="button" class="btn" data-f="440">440 Hz</button>
+                  <button type="button" class="btn" data-f="35000">35.000 Hz</button>
+                </div>
+                <label>Amplitudo: <span class="mono" id="lbl-a">${simAmp} cm</span></label>
+                <input type="range" id="sl-a" min="1" max="10" value="${simAmp}" style="width:100%" />
+                <label style="margin-top:8px">Medium</label>
+                <select id="sel-med">${Object.entries(MPI_CONFIG.mediums).map(([k,m])=>`<option value="${k}" ${simMed===k?"selected":""}>${m.nama} (${m.v} m/s)</option>`).join("")}</select>
+                <div style="margin-top:10px"><button type="button" class="btn btn-primary" id="rec-wave">+ Rekam Data Gelombang (${state.m3.waves.length}/3 min.)</button></div>
+              </div>
+            </div>
+            <div style="overflow-x:auto;margin-top:12px">
+              <table><thead><tr><th>No</th><th>Frekuensi</th><th>Medium</th><th>λ</th><th>Jenis Bunyi</th></tr></thead><tbody id="tb-wave"></tbody></table>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0">Variabel & Catatan Lab</h3>
+            <div class="grid-3">
+              <div><label>Variabel Bebas *</label><input type="text" id="v-bebas" value="${state.m3.varBebas}"></div>
+              <div><label>Variabel Terikat *</label><input type="text" id="v-terikat" value="${state.m3.varTerikat}"></div>
+              <div><label>Variabel Kontrol *</label><input type="text" id="v-kontrol" value="${state.m3.varKontrol}"></div>
+            </div>
+            <div style="margin-top:10px"><label>Catatan Pengamatan *</label><textarea id="v-cat" rows="2">${state.m3.catatan}</textarea></div>
+            <div id="err3"></div>
+            <div class="row-between"><button type="button" class="btn" id="prev3">← Kembali</button><button type="button" class="btn btn-primary" id="next3">Lanjut Olah Data →</button></div>
+          </div>`;
+
+        const minL = Math.log10(5), maxL = Math.log10(40000);
+        function refreshWaveUI() {
+          const m = MPI_CONFIG.mediums[simMed];
+          const lam = m.v > 0 ? (m.v / simFreq).toFixed(4) + " m" : "Tak merambat";
+          document.getElementById("lbl-f").textContent = simFreq.toLocaleString("id-ID") + " Hz";
+          document.getElementById("lbl-a").textContent = simAmp + " cm";
+          document.getElementById("out-zone").textContent = zoneBunyi(simFreq);
+          document.getElementById("out-v").textContent = m.v + " m/s";
+          document.getElementById("out-l").textContent = lam;
+        }
+        function renderTables() {
+          document.getElementById("tb-wave").innerHTML = state.m3.waves.length
+            ? state.m3.waves.map((w,i)=>`<tr><td>${i+1}</td><td class="mono">${w.f} Hz</td><td>${w.med}</td><td class="mono">${w.lam}</td><td>${w.zone}</td></tr>`).join("")
+            : '<tr><td colspan="5">Belum ada data simulasi gelombang.</td></tr>';
+        }
+        let phase = 0;
+        function drawLoop() {
+          const cv = document.getElementById("wave-cv");
+          if (!cv) return;
+          const ctx = cv.getContext("2d");
+          const w = cv.width, h = cv.height, m = MPI_CONFIG.mediums[simMed];
+          ctx.clearRect(0, 0, w, h);
+          ctx.fillStyle = "#f7faf6"; ctx.fillRect(0, 0, w, h);
+          if (m.v === 0) {
+            ctx.fillStyle = "#991b1b"; ctx.font = "600 13px sans-serif";
+            ctx.fillText("Ruang Hampa: Tidak ada partikel medium (v = 0 m/s)", 80, h/2);
+          } else {
+            const lf = (Math.log10(simFreq) - minL) / (maxL - minL);
+            const cyc = (1.5 + lf * 10) * Math.sqrt(343 / m.v);
+            const ampPx = (simAmp / 10) * 45;
+            ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 3; ctx.beginPath();
+            for (let x = 20; x <= w - 20; x += 2) {
+              const nx = (x - 20) / (w - 40);
+              const y = h * 0.4 - ampPx * Math.sin(nx * cyc * Math.PI * 2 - phase);
+              if (x === 20) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.fillStyle = "#15803d";
+            for (let c = 0; c < 30; c++) {
+              const nx = c / 29, ex = 20 + nx * (w - 40);
+              const dx = (simAmp / 10) * 12 * Math.sin(nx * cyc * Math.PI * 2 - phase);
+              ctx.beginPath(); ctx.arc(ex + dx, h * 0.8, 3.5, 0, Math.PI * 2); ctx.fill();
+            }
+            phase += 0.05 + lf * 0.12;
+          }
+          animTimer = requestAnimationFrame(drawLoop);
+        }
+        refreshWaveUI(); renderTables(); drawLoop();
+        document.getElementById("sl-f").oninput = e => { simFreq = Math.round(Math.pow(10, minL + (e.target.value / 1000) * (maxL - minL))); refreshWaveUI(); };
+        document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { simFreq = Number(b.dataset.f); refreshWaveUI(); });
+        document.getElementById("sl-a").oninput = e => { simAmp = Number(e.target.value); refreshWaveUI(); };
+        document.getElementById("sel-med").onchange = e => { simMed = e.target.value; refreshWaveUI(); };
+        document.getElementById("rec-wave").onclick = () => {
+          const m = MPI_CONFIG.mediums[simMed];
+          state.m3.waves.push({ f: simFreq, med: m.nama, v: m.v, lam: m.v > 0 ? Number((m.v / simFreq).toFixed(4)) : 0, zone: zoneBunyi(simFreq) });
+          saveState();
+          document.getElementById("rec-wave").textContent = `+ Rekam Data Gelombang (${state.m3.waves.length}/3 min.)`;
+          renderTables();
+        };
+        document.getElementById("v-bebas").oninput = e => { state.m3.varBebas = e.target.value; saveState(); };
+        document.getElementById("v-terikat").oninput = e => { state.m3.varTerikat = e.target.value; saveState(); };
+        document.getElementById("v-kontrol").oninput = e => { state.m3.varKontrol = e.target.value; saveState(); };
+        document.getElementById("v-cat").oninput = e => { state.m3.catatan = e.target.value; saveState(); };
+        document.getElementById("prev3").onclick = () => { state.stage = 2; saveState(); render(); };
+        document.getElementById("next3").onclick = () => {
+          if (state.m3.waves.length < 3 || !state.m3.varBebas.trim() || !state.m3.varTerikat.trim() || !state.m3.varKontrol.trim() || !state.m3.catatan.trim()) {
+            document.getElementById("err3").innerHTML = '<div class="alert alert-err">Rekam minimal 3 data gelombang dan lengkapi semua variabel/catatan.</div>';
+            return;
+          }
+          advance(70);
+        };
+      } else if (state.stage === 4) {
+        root.innerHTML = `
+          <div class="card">
+            <h2 style="margin-top:0;color:var(--primary-dark)">Misi 4 — Olah Data & Grafik (Data Simulasi)</h2>
+            <canvas id="chart-cv" width="580" height="240"></canvas>
+            <div class="grid-2" style="margin-top:12px">
+              <div><label>1. Jika f = 500 Hz, berapa T = 1/f (sekon)? *</label><input type="text" id="m4-t" value="${state.m4.hitungT}" placeholder="0.002"></div>
+              <div><label>2. Jika λ = 2 m & f = 170 Hz, berapa v = λ × f (m/s)? *</label><input type="text" id="m4-v" value="${state.m4.hitungV}" placeholder="340"></div>
+            </div>
+            <div style="margin-top:10px"><label>3. Interpretasi pola hubungan frekuensi dan panjang gelombang *</label><textarea id="m4-p" rows="2">${state.m4.pola}</textarea></div>
+            <div style="margin-top:10px"><label>4. Mengapa cepat rambat bunyi di bambu & air lebih tinggi daripada di udara? *</label><textarea id="m4-m" rows="2">${state.m4.analisisMed}</textarea></div>
+            <div id="err4"></div>
+            <div class="row-between"><button type="button" class="btn" id="prev4">← Kembali</button><button type="button" class="btn btn-primary" id="next4">Lanjut Misi 5 →</button></div>
+          </div>`;
+        const cv = document.getElementById("chart-cv"), ctx = cv.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.fillStyle = "#14532d"; ctx.font = "700 12px sans-serif";
+        ctx.fillText("Grafik Frekuensi (Hz) vs Panjang Gelombang (m) — Data Simulasi", 55, 22);
+        ctx.strokeStyle = "#334155"; ctx.beginPath(); ctx.moveTo(55, 35); ctx.lineTo(55, 200); ctx.lineTo(550, 200); ctx.stroke();
+        const pts = state.m3.waves.filter(x => x.lam > 0).sort((a,b) => a.f - b.f);
+        if (pts.length) {
+          const maxL = Math.max(...pts.map(p => p.lam), 1), minF = Math.log10(5), maxF = Math.log10(40000);
+          ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2; ctx.beginPath();
+          pts.forEach((p, i) => {
+            const x = 55 + ((Math.log10(p.f) - minF) / (maxF - minF)) * 490;
+            const y = 200 - (p.lam / maxL) * 155;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+          ctx.fillStyle = "#15803d";
+          pts.forEach(p => {
+            const x = 55 + ((Math.log10(p.f) - minF) / (maxF - minF)) * 490;
+            const y = 200 - (p.lam / maxL) * 155;
+            ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+          });
+        }
+        try { chartImg = cv.toDataURL("image/png"); } catch (e) {}
+        document.getElementById("m4-t").oninput = e => { state.m4.hitungT = e.target.value; saveState(); };
+        document.getElementById("m4-v").oninput = e => { state.m4.hitungV = e.target.value; saveState(); };
+        document.getElementById("m4-p").oninput = e => { state.m4.pola = e.target.value; saveState(); };
+        document.getElementById("m4-m").oninput = e => { state.m4.analisisMed = e.target.value; saveState(); };
+        document.getElementById("prev4").onclick = () => { state.stage = 3; saveState(); render(); };
+        document.getElementById("next4").onclick = () => {
+          if (!state.m4.hitungT.trim() || !state.m4.hitungV.trim() || !state.m4.pola.trim() || !state.m4.analisisMed.trim()) {
+            document.getElementById("err4").innerHTML = '<div class="alert alert-err">Lengkapi seluruh hitungan dan analisis grafik.</div>';
+            return;
+          }
+          advance(50);
+        };
+      } else if (state.stage === 5) {
+        root.innerHTML = `
+          <div class="card">
+            <h2 style="margin-top:0;color:var(--primary-dark)">Misi 5 — Rancang Pos Pemantau Gelombang Bunyi Desa</h2>
+            <div class="grid-3">
+              <div><label>Sensor getaran gempa mikro (8–15 Hz) *</label><select id="m5-si"><option value="">-- Pilih --</option><option value="Infrasonik" ${state.m5.sensorInfra==="Infrasonik"?"selected":""}>Sensor Infrasonik (&lt;20 Hz)</option><option value="Audiosonik" ${state.m5.sensorInfra==="Audiosonik"?"selected":""}>Mikrofon Audiosonik</option></select></div>
+              <div><label>Sensor ekolokasi kelelawar (35–45 kHz) *</label><select id="m5-su"><option value="">-- Pilih --</option><option value="Ultrasonik" ${state.m5.sensorUltra==="Ultrasonik"?"selected":""}>Sensor Ultrasonik (&gt;20.000 Hz)</option><option value="Infrasonik" ${state.m5.sensorUltra==="Infrasonik"?"selected":""}>Sensor Infrasonik</option></select></div>
+              <div><label>Pengeras suara warga (800 Hz) *</label><select id="m5-sa"><option value="">-- Pilih --</option><option value="Audiosonik" ${state.m5.audioSirene==="Audiosonik"?"selected":""}>Pengeras Suara Audiosonik</option><option value="Ultrasonik" ${state.m5.audioSirene==="Ultrasonik"?"selected":""}>Pemancar Ultrasonik</option></select></div>
+            </div>
+            <div style="margin-top:12px"><label>Alasan ilmiah rancangan *</label><textarea id="m5-al" rows="2">${state.m5.alasan}</textarea></div>
+            <div style="margin-top:10px"><label>Prediksi hasil uji di Desa Sumberjambe *</label><textarea id="m5-pr" rows="2">${state.m5.prediksi}</textarea></div>
+            <div id="err5"></div>
+            <div class="row-between"><button type="button" class="btn" id="prev5">← Kembali</button><button type="button" class="btn btn-primary" id="next5">Lanjut Misi 6 →</button></div>
+          </div>`;
+        document.getElementById("m5-si").onchange = e => { state.m5.sensorInfra = e.target.value; saveState(); };
+        document.getElementById("m5-su").onchange = e => { state.m5.sensorUltra = e.target.value; saveState(); };
+        document.getElementById("m5-sa").onchange = e => { state.m5.audioSirene = e.target.value; saveState(); };
+        document.getElementById("m5-al").oninput = e => { state.m5.alasan = e.target.value; saveState(); };
+        document.getElementById("m5-pr").oninput = e => { state.m5.prediksi = e.target.value; saveState(); };
+        document.getElementById("prev5").onclick = () => { state.stage = 4; saveState(); render(); };
+        document.getElementById("next5").onclick = () => {
+          if (!state.m5.sensorInfra || !state.m5.sensorUltra || !state.m5.audioSirene || !state.m5.alasan.trim() || !state.m5.prediksi.trim()) {
+            document.getElementById("err5").innerHTML = '<div class="alert alert-err">Lengkapi pilihan perangkat, alasan, dan prediksi.</div>';
+            return;
+          }
+          advance(50);
+        };
+      } else if (state.stage === 6) {
+        root.innerHTML = `
+          <div class="card">
+            <h2 style="margin-top:0;color:var(--primary-dark)">Misi 6 — Simpulkan & Refleksi Diri</h2>
+            <div class="card-soft"><strong>Dugaan Awalmu di Misi 1:</strong> ${state.m1.hipoBunyi} | ${state.m1.hipoMedium}</div>
+            <div style="margin-top:12px"><label>Status Hipotesis *</label><select id="m6-st"><option value="">-- Pilih --</option><option ${state.m6.statusHipo==="Terbukti"?"selected":""}>Terbukti</option><option ${state.m6.statusHipo==="Perlu revisi"?"selected":""}>Perlu revisi</option></select></div>
+            <div style="margin-top:10px"><label>Kesimpulan Akhir *</label><textarea id="m6-kes" rows="2">${state.m6.kesimpulan}</textarea></div>
+            <div style="margin-top:10px"><label>Contoh Gelombang Bunyi di Kehidupan Sehari-hari *</label><input type="text" id="m6-ex" value="${state.m6.contoh}"></div>
+            <div style="margin-top:10px"><label>Refleksi Diri *</label><textarea id="m6-ref" rows="2">${state.m6.refleksi}</textarea></div>
+            <div id="err6"></div>
+            <div class="row-between"><button type="button" class="btn" id="prev6">← Kembali</button><button type="button" class="btn btn-primary" id="next6">Lanjut Evaluasi →</button></div>
+          </div>`;
+        document.getElementById("m6-st").onchange = e => { state.m6.statusHipo = e.target.value; saveState(); };
+        document.getElementById("m6-kes").oninput = e => { state.m6.kesimpulan = e.target.value; saveState(); };
+        document.getElementById("m6-ex").oninput = e => { state.m6.contoh = e.target.value; saveState(); };
+        document.getElementById("m6-ref").oninput = e => { state.m6.refleksi = e.target.value; saveState(); };
+        document.getElementById("prev6").onclick = () => { state.stage = 5; saveState(); render(); };
+        document.getElementById("next6").onclick = () => {
+          if (!state.m6.statusHipo || !state.m6.kesimpulan.trim() || !state.m6.contoh.trim() || !state.m6.refleksi.trim()) {
+            document.getElementById("err6").innerHTML = '<div class="alert alert-err">Lengkapi seluruh kesimpulan dan refleksi.</div>';
+            return;
+          }
+          advance(40);
+        };
+      } else if (state.stage === 7) {
+        root.innerHTML = `
+          <div class="card">
+            <h2 style="margin-top:0;color:var(--primary-dark)">Misi 7 — Evaluasi Akhir</h2>
+            ${MPI_CONFIG.evaluasi.map((q, qi) => `
+              <div class="card-soft" style="margin-bottom:12px">
+                <p style="margin-top:0"><strong>${qi + 1}. ${q.tanya}</strong></p>
+                ${q.opsi.map((op, oi) => `
+                  <label style="font-weight:400;display:flex;align-items:center;gap:8px;margin-bottom:6px;cursor:pointer">
+                    <input type="radio" name="${q.id}" value="${oi}" ${state.m7.jawab[q.id]===oi?"checked":""} ${state.m7.selesai?"disabled":""}>
+                    <span>${op}</span>
+                  </label>`).join("")}
+                ${state.m7.selesai ? `<div class="alert ${state.m7.jawab[q.id]===q.benar?"alert-ok":"alert-warn"}">${q.bahas}</div>` : ""}
+              </div>`).join("")}
+            <div id="err7"></div>
+            <div class="row-between">
+              <button type="button" class="btn" id="prev7">← Kembali</button>
+              ${!state.m7.selesai
+                ? '<button type="button" class="btn btn-ocean" id="sub7">Periksa Skor Evaluasi</button>'
+                : '<button type="button" class="btn btn-primary" id="next7">Lihat Rekap & Unduh PDF →</button>'}
+            </div>
+          </div>`;
+        MPI_CONFIG.evaluasi.forEach(q => {
+          document.querySelectorAll(`input[name="${q.id}"]`).forEach(el => {
+            el.onchange = e => { state.m7.jawab[q.id] = Number(e.target.value); saveState(); };
+          });
+        });
+        document.getElementById("prev7").onclick = () => { state.stage = 6; saveState(); render(); };
+        if (!state.m7.selesai) {
+          document.getElementById("sub7").onclick = () => {
+            if (MPI_CONFIG.evaluasi.some(q => typeof state.m7.jawab[q.id] !== "number")) {
+              document.getElementById("err7").innerHTML = '<div class="alert alert-err">Jawab kelima soal terlebih dahulu!</div>';
+              return;
+            }
+            let benar = 0;
+            MPI_CONFIG.evaluasi.forEach(q => { if (state.m7.jawab[q.id] === q.benar) benar++; });
+            state.m7.skor = Math.round((benar / MPI_CONFIG.evaluasi.length) * 100);
+            state.m7.selesai = true;
+            saveState();
+            render();
+          };
+        } else {
+          document.getElementById("next7").onclick = () => advance(60);
+        }
+      } else {
+        root.innerHTML = `
+          <div class="card">
+            <h2 style="margin-top:0;color:var(--primary-dark)">Tahap 8 — Rekap & Unduh LKPD PDF</h2>
+            <p><strong>Nama:</strong> ${state.student.nama} (${state.student.kelas}, Absen ${state.student.absen}) · <strong>Skor Evaluasi:</strong> ${state.m7.skor}/100 · <strong>Total Poin:</strong> ${state.points}</p>
+            <button type="button" class="btn btn-primary" id="btn-pdf">Unduh LKPD_${MPI_CONFIG.topikSingkat}_${state.student.nama.replace(/\s+/g,"_")}.pdf</button>
+            <div id="pdf-fb"></div>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0">Fakta Sains / Sumber Rujukan</h3>
+            <ul>
+              <li>Kemendikbudristek RI — Buku Siswa & Panduan Guru IPA SMP Kelas VIII Kurikulum Merdeka.</li>
+              <li>BMKG & BRIN — Literasi umum gelombang bunyi (infrasonik, audiosonik, ultrasonik) dan cepat rambat bunyi.</li>
+            </ul>
+            <div class="row-between"><button type="button" class="btn" id="prev8">← Kembali</button></div>
+          </div>`;
+        document.getElementById("prev8").onclick = () => { state.stage = 7; saveState(); render(); };
+        document.getElementById("btn-pdf").onclick = () => {
+          if (!window.jspdf) {
+            document.getElementById("pdf-fb").innerHTML = '<div class="alert alert-err">Library jsPDF gagal dimuat (butuh internet saat membuka pertama kali).</div>';
+            return;
+          }
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF();
+          doc.setFontSize(14);
+          doc.text(`LKPD IPA - ${MPI_CONFIG.sekolah}`, 15, 16);
+          doc.setFontSize(10);
+          doc.text(`Nama: ${state.student.nama} | Kelas: ${state.student.kelas} | Absen: ${state.student.absen} | Tanggal: ${state.student.tanggal}`, 15, 24);
+          doc.text(`Tujuan: ${MPI_CONFIG.tujuan.join(" / ")}`, 15, 31, { maxWidth: 180 });
+          doc.autoTable({
+            startY: 42,
+            head: [["Tahap", "Jawaban Peserta Didik"]],
+            body: [
+              ["Misi 1 (Masalah & Hipotesis)", `${state.m1.tanya} | Bunyi: ${state.m1.hipoBunyi} | Medium: ${state.m1.hipoMedium}`],
+              ["Misi 3 (Variabel Lab)", `Bebas: ${state.m3.varBebas} | Terikat: ${state.m3.varTerikat} | Kontrol: ${state.m3.varKontrol}`],
+              ["Misi 4 (Olah Data)", `T=${state.m4.hitungT}s, v=${state.m4.hitungV}m/s | ${state.m4.pola}`],
+              ["Misi 5 (Rancangan)", `Infrasonik: ${state.m5.sensorInfra}, Ultrasonik: ${state.m5.sensorUltra}, Audiosonik: ${state.m5.audioSirene} | ${state.m5.alasan}`],
+              ["Misi 6 (Kesimpulan)", `${state.m6.kesimpulan} | Contoh: ${state.m6.contoh}`],
+              ["Misi 7 (Skor Evaluasi)", `${state.m7.skor}/100 (Total Poin: ${state.points})`]
+            ]
+          });
+          let ny = doc.lastAutoTable.finalY + 8;
+          doc.text("Data Simulasi Gelombang (Data Simulasi):", 15, ny);
+          doc.autoTable({
+            startY: ny + 3,
+            head: [["No", "Frekuensi", "Medium", "Lambda (m)", "Jenis Bunyi"]],
+            body: state.m3.waves.map((w,i)=>[i+1, w.f+" Hz", w.med, w.lam, w.zone])
+          });
+          if (chartImg) {
+            doc.addPage();
+            doc.text("Grafik Hubungan Frekuensi & Panjang Gelombang (Data Simulasi):", 15, 16);
+            doc.addImage(chartImg, "PNG", 15, 22, 175, 72);
+          }
+          const fn = `LKPD_${MPI_CONFIG.topikSingkat}_${(state.student.nama||"Siswa").replace(/\s+/g,"_")}.pdf`;
+          doc.save(fn);
+          document.getElementById("pdf-fb").innerHTML = `<div class="alert alert-ok">Berhasil mengunduh ${fn}</div>`;
+        };
+      }
+    }
+
+    document.getElementById("btn-font").onclick = () => { state.fontIdx = (state.fontIdx + 1) % 3; saveState(); renderHeader(); };
+    document.getElementById("btn-mute").onclick = () => { state.muted = !state.muted; saveState(); renderHeader(); };
+    let resetConfirmPending = false;
+    document.getElementById("btn-reset").onclick = () => {
+      const btn = document.getElementById("btn-reset");
+      if (state.points === 0 || resetConfirmPending) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        state = defaultState();
+        resetConfirmPending = false;
+        btn.textContent = "Mulai Ulang";
+        render();
+      } else {
+        resetConfirmPending = true;
+        btn.textContent = "Klik Lagi untuk Reset";
+        setTimeout(() => {
+          resetConfirmPending = false;
+          btn.textContent = "Mulai Ulang";
+        }, 3500);
+      }
+    };
+    render();
+  </script>
+</body>
+</html>
